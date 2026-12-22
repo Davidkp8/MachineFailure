@@ -3,7 +3,7 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 data/
-modelos/
+/models/
 mlruns/
 mlartifacts/
 mlflow.db*
