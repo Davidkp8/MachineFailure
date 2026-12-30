@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Predicting industrial machine failures"
 requires-python = ">=3.12"
 dependencies = [
+    "mlflow>=3.0",
     "pandas>=2.2",
     "requests>=2.32",
     "scikit-learn>=1.6",

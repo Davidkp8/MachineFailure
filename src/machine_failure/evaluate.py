@@ -1,5 +1,6 @@
 """Compare models using cross-validation. Run python -m machine_failure.evaluate"""
 
+import mlflow
 import pandas as pd
 from sklearn.model_selection import StratifiedKFold, cross_validate
 
@@ -20,11 +21,26 @@ def evaluate(model, x: pd.DataFrame, y: pd.Series) -> dict[str, float]:
     }
 
 
+def log_run(name: str, model, metrics: dict[str, float]) -> None:
+    """Log the classifier parameters and metrics to MLflow."""
+    classifier = model[-1]
+    with mlflow.start_run(run_name=name):
+        mlflow.set_tag("classifier", type(classifier).__name__)
+        mlflow.log_param("derived_features", "functiontransformer" in model.named_steps)
+        mlflow.log_params(classifier.get_params())
+        mlflow.log_metrics(metrics)
+
+
 def main() -> None:
     x, y = data.split(data.load())
     print(f"{len(y):,} machines, {y.mean():.1%} failed\n")
-    table = pd.DataFrame({n: evaluate(m, x, y) for n, m in models.candidates().items()}).T
-    print(table.round(3).to_string())
+    mlflow.set_tracking_uri("sqlite:///mlflow.db")
+    mlflow.set_experiment("model-comparison")
+    rows = {}
+    for name, model in models.candidates().items():
+        rows[name] = evaluate(model, x, y)
+        log_run(name, model, rows[name])
+    print(pd.DataFrame(rows).T.round(3).to_string())
 
 
 if __name__ == "__main__":
